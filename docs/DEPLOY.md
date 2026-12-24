@@ -77,3 +77,15 @@ shows no preview, check in this order:
 - Automatic checks reject explicit nudity and graphic gore, and flag borderline images (shown as a warning in `/admin`).
   Sightengine only analyses the first frame of an animated GIF, so look at GIFs yourself before approving.
 - Local API testing: `cp .dev.vars.example .dev.vars`, fill it in, `npm run build`, `npx wrangler pages dev dist --kv SUBMISSIONS`.
+
+## Quick path used by the maintainer (direct upload with Wrangler)
+
+The live site is a Cloudflare Pages project named `polymeme` deployed with Wrangler instead of Git integration:
+
+- `npx wrangler login` once, then `./scripts/deploy.sh` pulls the repo (including memes approved at `/admin`), builds and deploys.
+- `.env.production` holds the public Turnstile site key (public by design). Forks must replace it with their own key.
+- The KV binding `SUBMISSIONS` and the secrets live on the Pages project (Settings -> Bindings / Variables and Secrets).
+- Missing secrets for submissions to work: `SIGHTENGINE_USER`, `SIGHTENGINE_SECRET`, `CODEBERG_TOKEN`
+  (`npx wrangler pages secret put NAME --project-name polymeme`).
+- DNS: `poly` must be a proxied CNAME to `polymeme.pages.dev`.
+- Auto-deploy after Approve needs the Git integration from the sections above; without it, run `./scripts/deploy.sh` after approving.
