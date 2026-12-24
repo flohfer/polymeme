@@ -80,3 +80,41 @@ body.viewer-open{overflow:hidden}
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
   .viewer-inner img{transform:none!important}
 }
+
+/* Submit button inside the chip row */
+.chip-submit{background:transparent;border-style:dashed;color:var(--text)}
+.chip-submit:hover{border-color:var(--accent);background:rgba(43,75,255,.12)}
+
+/* Footer */
+.footer{padding:8px 16px 40px;text-align:center;font-size:13px}
+.footer a{color:var(--text-2);text-decoration:none;border-bottom:1px solid transparent;transition:color .15s ease,border-color .15s ease}
+.footer a:hover,.footer a:focus-visible{color:var(--text);border-bottom-color:var(--accent);outline:none}
+
+/* Submit dialog */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,11,14,.8);visibility:hidden;opacity:0;overflow-y:auto;transition:opacity .18s ease-out,visibility 0s linear .18s}
+@supports (backdrop-filter:blur(8px)){.modal{backdrop-filter:blur(8px)}}
+.modal.open{visibility:visible;opacity:1;transition:opacity .18s ease-out}
+.panel{width:100%;max-width:420px;margin:auto;padding:24px;background:var(--elevated);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.47);display:flex;flex-direction:column;gap:16px}
+.panel-title{margin:0;font:700 1.25rem/1.2 var(--font);text-transform:uppercase;letter-spacing:.06em}
+.panel-note{margin:0;font-size:13px;line-height:1.5;color:var(--text-2)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500}
+.field input[type=file],.field select{width:100%;padding:10px 12px;font:400 14px/1.4 var(--font);color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:10px}
+.field input[type=file]::file-selector-button{margin-right:12px;padding:6px 12px;font:500 13px var(--font);color:var(--text);background:var(--hover-bg);border:1px solid var(--border);border-radius:999px;cursor:pointer}
+.field input:focus-visible,.field select:focus-visible{outline:none;border-color:var(--accent)}
+.status{margin:0;min-height:1.4em;font-size:13px;color:var(--text-2)}
+.status.error{color:#FF7A7A}
+.panel .actions{max-width:none;margin-top:4px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Review page (/admin) */
+.review{max-width:560px;margin:0 auto;padding:0 16px 64px}
+.login{display:flex;gap:8px;margin-bottom:16px}
+.login input{flex:1;min-width:0;padding:10px 14px;font:400 14px var(--font);color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:999px}
+.login input:focus-visible{outline:none;border-color:var(--accent)}
+.queue{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.q-item{display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.q-item img{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:8px;background:var(--page)}
+.q-info{display:flex;flex-direction:column;gap:2px;font-size:13px;word-break:break-word}
+.q-info span{color:var(--text-2)}
+.q-info .q-flag{color:#FFC857}
+.q-item .actions{max-width:none}

@@ -1,0 +1,102 @@
+---
+import '../styles/global.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="dark" />
+    <title>Polymeme review</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header class="header"><h1 class="title">Review</h1></header>
+    <main class="review">
+      <form class="login" id="login">
+        <input type="password" id="token" placeholder="Admin token" autocomplete="current-password" required />
+        <button type="submit" class="btn btn-primary">Load queue</button>
+      </form>
+      <p class="status" id="msg" role="status" aria-live="polite"></p>
+      <ul class="queue" id="queue"></ul>
+    </main>
+    <script>
+      const login = document.getElementById('login') as HTMLFormElement;
+      const tokenInput = document.getElementById('token') as HTMLInputElement;
+      const msg = document.getElementById('msg')!;
+      const list = document.getElementById('queue')!;
+      let token = sessionStorage.getItem('polymeme-admin') ?? '';
+      if (token) tokenInput.value = token;
+
+      const auth = () => ({ authorization: `Bearer ${token}` });
+      const say = (t: string, error = false) => { msg.textContent = t; msg.classList.toggle('error', error); };
+
+      async function load() {
+        list.replaceChildren();
+        const res = await fetch('/api/admin/queue', { headers: auth() });
+        if (!res.ok) {
+          say(res.status === 401 ? 'Wrong token.' : ((await res.json().catch(() => ({}))).error ?? 'Failed to load.'), true);
+          return;
+        }
+        sessionStorage.setItem('polymeme-admin', token);
+        const { items } = await res.json();
+        say(items.length ? '' : 'Nothing to review.');
+        for (const it of items) list.appendChild(await row(it));
+      }
+
+      async function row(it: any) {
+        const li = document.createElement('li');
+        li.className = 'q-item';
+        const img = document.createElement('img');
+        img.alt = '';
+        const imgRes = await fetch(`/api/admin/image?id=${encodeURIComponent(it.id)}`, { headers: auth() });
+        if (imgRes.ok) img.src = URL.createObjectURL(await imgRes.blob());
+        const info = document.createElement('div');
+        info.className = 'q-info';
+        const name = document.createElement('strong');
+        name.textContent = `${it.category} / ${it.filename}`;
+        const meta = document.createElement('span');
+        meta.textContent = `${(it.size / 1024).toFixed(0)} KB · ${new Date(it.ts).toLocaleString()}`;
+        info.append(name, meta);
+        if (it.flags?.length) {
+          const warn = document.createElement('span');
+          warn.className = 'q-flag';
+          warn.textContent = `⚠ ${it.flags.join(', ')}`;
+          info.append(warn);
+        }
+        const out = document.createElement('span');
+        out.className = 'status';
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        const reject = document.createElement('button');
+        reject.className = 'btn btn-outline';
+        reject.textContent = 'Reject';
+        const approve = document.createElement('button');
+        approve.className = 'btn btn-primary';
+        approve.textContent = 'Approve';
+        actions.append(reject, approve);
+        const decide = async (action: 'approve' | 'reject') => {
+          reject.disabled = approve.disabled = true;
+          out.textContent = action === 'approve' ? 'Uploading…' : 'Rejecting…';
+          out.classList.remove('error');
+          const res = await fetch('/api/admin/decide', {
+            method: 'POST',
+            headers: { ...auth(), 'content-type': 'application/json' },
+            body: JSON.stringify({ id: it.id, action }),
+          });
+          const body = await res.json().catch(() => ({}));
+          if (res.ok) { li.remove(); say(action === 'approve' ? `Approved: ${body.path}` : 'Rejected.'); }
+          else { out.textContent = body.error ?? 'Failed.'; out.classList.add('error'); reject.disabled = approve.disabled = false; }
+        };
+        reject.addEventListener('click', () => decide('reject'));
+        approve.addEventListener('click', () => decide('approve'));
+        li.append(img, info, out, actions);
+        return li;
+      }
+
+      login.addEventListener('submit', (e) => { e.preventDefault(); token = tokenInput.value.trim(); load(); });
+      if (token) load();
+    </script>
+  </body>
+</html>

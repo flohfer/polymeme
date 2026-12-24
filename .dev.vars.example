@@ -1,0 +1,8 @@
+# Copy to .dev.vars for local `wrangler pages dev dist` (never commit .dev.vars).
+ADMIN_TOKEN=change-me-to-a-long-random-string
+SIGHTENGINE_USER=
+SIGHTENGINE_SECRET=
+CODEBERG_TOKEN=
+CODEBERG_REPO=jstreitb/polymeme
+# Optional: bot check. Also set PUBLIC_TURNSTILE_SITEKEY at build time.
+TURNSTILE_SECRET=
