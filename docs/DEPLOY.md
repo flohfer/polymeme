@@ -51,7 +51,7 @@ git push github main
 
 ## Keeping Codeberg in sync
 
-Approved memes land on GitHub. To mirror them to Codeberg:
+Approved memes land on GitHub. `.github/workflows/mirror.yml` mirrors every push to Codeberg automatically once the GitHub secret `CODEBERG_TOKEN` is set (Codeberg token with repository read/write). Never commit directly on Codeberg, or the mirror push will be rejected. Manual alternative:
 
 ```sh
 git pull github main && git push origin main

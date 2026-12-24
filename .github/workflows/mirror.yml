@@ -1,0 +1,22 @@
+# Mirrors every push on main from GitHub to Codeberg (GitHub is where approved memes are committed).
+# Needs the repository secret CODEBERG_TOKEN (Codeberg access token with repository read/write).
+name: Mirror to Codeberg
+on:
+  push:
+    branches: [main]
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push to Codeberg
+        run: |
+          if [ -z "$CODEBERG_TOKEN" ]; then
+            echo "CODEBERG_TOKEN is not set, skipping mirror."
+            exit 0
+          fi
+          git push "https://jstreitb:${CODEBERG_TOKEN}@codeberg.org/jstreitb/polymeme.git" HEAD:main
