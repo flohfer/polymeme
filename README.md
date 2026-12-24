@@ -11,7 +11,7 @@ Unofficial fan project, not affiliated with or endorsed by Polyfrost. Visual sty
 - **Add memes:** drop files into `public/memes/<category>/` (png, jpg, jpeg, webp, gif). The folder name is the category label.
 - **Build / test:** `npm install && npm run build` (output in `dist/`), `npm test` for the API tests. Needs Node >= 22.23.4.
 - **Submissions:** visitors use "+ Submit"; images are screened automatically, then you approve them at `/admin`.
-- **Deploy:** step by step in [docs/DEPLOY.md](docs/DEPLOY.md) (Cloudflare Pages, KV, secrets, Codeberg mirror).
+- **Deploy:** step by step in [docs/DEPLOY.md](docs/DEPLOY.md) (Cloudflare Pages from GitHub, KV, secrets).
 - **Verify a live link** (expect 200 and an `image/*` content-type):
   `curl -I https://poly.rickroll.gay/memes/<category>/<file>`
 - `public/` is copied untouched (no hashing/renaming); special characters are percent-encoded in links.
@@ -23,14 +23,14 @@ Unofficial fan project, not affiliated with or endorsed by Polyfrost. Visual sty
 src/pages/index.astro     gallery, filters, viewer, submit dialog
 src/pages/admin.astro     private review page (needs the admin token)
 src/lib/                  build-time scan of public/memes, image size reader
-src/server/               validation, moderation, Codeberg commit (pure, unit-tested)
+src/server/               validation, moderation, GitHub commit (pure, unit-tested)
 functions/api/            Cloudflare Pages Functions: submit, admin/queue, admin/image, admin/decide
 test/                     node:test suite for the API (fake KV, stubbed network)
 docs/                     DEPLOY.md, DESIGN.md, CONTENT.md
 ```
 
 Submission flow: Turnstile bot check, magic-byte type check, queue cap, Sightengine screening (nudity and gore are rejected, borderline
-images are flagged), private KV queue, manual approval at `/admin`, commit to the repo, rebuild. No Discord webhook, nothing is pushed to anyone.
+images are flagged), private KV queue, manual approval at `/admin`, commit to the GitHub repo, rebuild. No Discord webhook, nothing is pushed to anyone.
 
 ## Contributing, security, license
 

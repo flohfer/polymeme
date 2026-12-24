@@ -35,7 +35,7 @@ beforeEach(() => {
   kv = new FakeKV();
   env = {
     SUBMISSIONS: kv, ADMIN_TOKEN: 'a'.repeat(24), SIGHTENGINE_USER: 'u', SIGHTENGINE_SECRET: 's',
-    CODEBERG_TOKEN: 't', CODEBERG_REPO: 'jstreitb/polymeme',
+    GITHUB_TOKEN: 't', GITHUB_REPO: 'jstreitb/polymeme',
   };
   calls = [];
   committed = 0;
@@ -45,7 +45,7 @@ beforeEach(() => {
     calls.push({ url: String(url), init });
     if (String(url).includes('sightengine')) return sight();
     if (String(url).includes('turnstile')) return Response.json({ success: false });
-    if (String(url).includes('codeberg.org')) return codeberg(++committed);
+    if (String(url).includes('api.github.com')) return codeberg(++committed);
     throw new Error('unexpected fetch ' + url);
   }) as any;
 });
@@ -98,7 +98,7 @@ test('clean image is queued, nothing else happens', async () => {
   assert.equal(res.status, 200);
   assert.equal([...kv.m.keys()].filter((k) => k.startsWith('meta:')).length, 1);
   assert.equal([...kv.m.keys()].filter((k) => k.startsWith('img:')).length, 1);
-  assert.equal(calls.filter((c) => c.url.includes('codeberg')).length, 0);
+  assert.equal(calls.filter((c) => c.url.includes('api.github.com')).length, 0);
 });
 
 test('explicit image is rejected and NOT stored', async () => {
@@ -165,30 +165,30 @@ test('queue lists items and serves the image with safe headers', async () => {
   assert.equal((await image({ request: admin('/api/admin/image?id=../../x'), env })).status, 400);
 });
 
-test('approve commits to Codeberg, retries on name clash, then clears the queue', async () => {
+test('approve commits to GitHub, retries on name clash, then clears the queue', async () => {
   const it = await queued();
   codeberg = (n) => new Response('{}', { status: n === 1 ? 422 : 201 });
   const res = await decide({ request: admin('/api/admin/decide', { method: 'POST', body: JSON.stringify({ id: it.id, action: 'approve' }) }), env });
   assert.equal(res.status, 200);
   assert.equal((await res.json() as any).path, 'public/memes/Random/funny-2.png');
-  const urls = calls.filter((c) => c.url.includes('codeberg')).map((c) => c.url);
-  assert.equal(urls[1], 'https://codeberg.org/api/v1/repos/jstreitb/polymeme/contents/public/memes/Random/funny-2.png');
+  const urls = calls.filter((c) => c.url.includes('api.github.com')).map((c) => c.url);
+  assert.equal(urls[1], 'https://api.github.com/repos/jstreitb/polymeme/contents/public/memes/Random/funny-2.png');
   assert.equal(kv.m.size, 0);
-  assert.equal(calls.find((c) => c.url.includes('codeberg'))!.init.headers.authorization, 'token t');
+  assert.equal(calls.find((c) => c.url.includes('api.github.com'))!.init.headers.authorization, 'Bearer t');
 });
 
-test('failed Codeberg upload keeps the submission queued', async () => {
+test('failed GitHub upload keeps the submission queued', async () => {
   const it = await queued();
   codeberg = () => new Response('no', { status: 500 });
   const res = await decide({ request: admin('/api/admin/decide', { method: 'POST', body: JSON.stringify({ id: it.id, action: 'approve' }) }), env });
-  assert.equal(res.status, 502);
+  assert.equal(res.status, 424);
   assert.equal([...kv.m.keys()].filter((k) => k.startsWith('meta:')).length, 1);
 });
 
-test('reject deletes without touching Codeberg', async () => {
+test('reject deletes without touching GitHub', async () => {
   const it = await queued();
   const res = await decide({ request: admin('/api/admin/decide', { method: 'POST', body: JSON.stringify({ id: it.id, action: 'reject' }) }), env });
   assert.equal(res.status, 200);
   assert.equal(kv.m.size, 0);
-  assert.equal(calls.filter((c) => c.url.includes('codeberg')).length, 0);
+  assert.equal(calls.filter((c) => c.url.includes('api.github.com')).length, 0);
 });

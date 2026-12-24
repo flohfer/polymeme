@@ -2,7 +2,8 @@
 ADMIN_TOKEN=change-me-to-a-long-random-string
 SIGHTENGINE_USER=
 SIGHTENGINE_SECRET=
-CODEBERG_TOKEN=
-CODEBERG_REPO=jstreitb/polymeme
+# Fine-grained GitHub token (Contents: read and write on that one repo) and "owner/repo".
+GITHUB_TOKEN=
+GITHUB_REPO=
 # Optional: bot check. Also set PUBLIC_TURNSTILE_SITEKEY at build time.
 TURNSTILE_SECRET=

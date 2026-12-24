@@ -4,3 +4,6 @@ dist
 
 .dev.vars
 .wrangler
+.env
+.env.*
+!.env.example

@@ -16,11 +16,11 @@ export interface Env {
   /** Sightengine credentials (free plan). */
   SIGHTENGINE_USER: string;
   SIGHTENGINE_SECRET: string;
-  /** Codeberg access token (write:repository) and "owner/repo". */
-  CODEBERG_TOKEN: string;
-  CODEBERG_REPO: string;
+  /** GitHub token (fine-grained, Contents: read and write on one repo) and "owner/repo". */
+  GITHUB_TOKEN: string;
+  GITHUB_REPO: string;
   /** Optional branch, defaults to the repo default branch. */
-  CODEBERG_BRANCH?: string;
+  GITHUB_BRANCH?: string;
   /** Optional Cloudflare Turnstile secret. When set, submissions need a valid token. */
   TURNSTILE_SECRET?: string;
 }
