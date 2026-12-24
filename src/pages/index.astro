@@ -291,8 +291,10 @@ const label = (f: string) => f.replace(/\.[^.]+$/, '');
           } else {
             say(out.error ?? 'Something went wrong. Please try again.', true);
           }
-        } catch {
-          say('Network error. Please try again.', true);
+        } catch (err) {
+          console.error('Submit failed:', err);
+          const why = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+          say(`Network error (${why}). Check your connection or disable ad blockers for this site, then try again.`, true);
         } finally {
           send.disabled = false;
           const ts = (window as any).turnstile;
