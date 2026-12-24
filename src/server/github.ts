@@ -39,7 +39,10 @@ export async function commitMeme(
     });
     if (res.status === 201 || res.status === 200) return path;
     // 422: the file already exists (a sha would be required to overwrite). Anything else is a real failure.
-    if (res.status !== 422) throw new Error(`github http ${res.status}`);
+    if (res.status !== 422) {
+      const detail = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);
+      throw new Error(`github http ${res.status}: ${detail}`);
+    }
   }
   throw new Error('github: could not find a free file name');
 }
